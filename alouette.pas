@@ -51,7 +51,6 @@ type
 var
   LPos: TPosition;
   LFrc: boolean;
-  LMoveStr: string;
   LTimeAv: cardinal;
   LRandMove: boolean;
 
@@ -91,6 +90,9 @@ var
   LThread: TSearchThread;
   LDepth: integer;
   LFen: string;
+  LTokens: TStringList;
+  LName: string;
+  LFirst: integer;
 
 procedure EndSearch();
 begin
@@ -113,6 +115,7 @@ end;
 begin
   LThread := nil;
   LLock := TCriticalSection.Create();
+  LTokens := TStringList.Create();
   LInfoProc := @SendInfo;
   LFrc := FALSE;
   LRandMove := (ParamCount() = 1) and ((ParamStr(1) = '-r') or (ParamStr(1) = '--random'));
@@ -120,63 +123,63 @@ begin
 
   while ReadLn(LCmd) do
   begin
-    if LCmd = 'quit' then
+    SplitCommand(LCmd, LTokens);
+    if LTokens.Count = 0 then
+      Continue;
+    LName := LTokens[0];
+    if LName = 'quit' then
       Break
-    else if LCmd = 'uci' then
+    else if LName = 'uci' then
     begin
       Send(Format('id name %s %s', [CAppName, CAppVersion]));
       Send(Format('id author %s', [CAppAuthor]));
       Send(Format('option name UCI_Chess960 type check default %s', [CBoolStr[LFrc]]));
       Send('uciok');
     end
-    else if LCmd = 'isready' then
+    else if LName = 'isready' then
       Send('readyok')
-    else if LCmd = 'ucinewgame' then
+    else if LName = 'ucinewgame' then
       NewGame()
-    else if BeginsWith('position ', LCmd) then
+    else if LName = 'position' then
     begin
       EndSearch();
-      if not WordPresent('startpos', LCmd) and WordPresent('fen', LCmd) and not IsValidFen(GetFen(LCmd)) then
+      if LTokens.IndexOf('startpos') = 1 then
+        LPos := EncodePosition()
+      else if LTokens.IndexOf('fen') = 1 then
+      begin
+        LFen := GetFen(LTokens);
+        if not IsValidFen(LFen) then
+          Continue;
+        LPos := EncodePosition(LFen, LFrc);
+      end
+      else
         Continue;
       ClearHistory();
-      if WordPresent('startpos', LCmd) then
-      begin
-        LPos := EncodePosition();
-        AppendToHistory(LPos);
-      end
-      else if WordPresent('fen', LCmd) then
-      begin
-        LFen := GetFen(LCmd);
-        LPos := EncodePosition(LFen, LFrc);
-        AppendToHistory(LPos);
-      end;
-      if WordPresent('moves', LCmd) then
-        for LIdx := 4 to WordsNumber(LCmd) do
+      AppendToHistory(LPos);
+      LFirst := LTokens.IndexOf('moves') + 1;
+      if LFirst > 0 then
+        for LIdx := LFirst to LTokens.Count - 1 do
         begin
-          LMoveStr := GetWord(LIdx, LCmd);
-          if IsChessMove(LMoveStr) then
-          begin
-            if not Move.DoMove(LPos, LMoveStr) then
-              Break;
-            AppendToHistory(LPos);
-          end;
+          if not Move.DoMove(LPos, LTokens[LIdx]) then
+            Break;
+          AppendToHistory(LPos);
         end;
     end
-    else if BeginsWith('go', LCmd) then
+    else if LName = 'go' then
     begin
       EndSearch();
-      LInfinite := WordPresent('infinite', LCmd);
-      if not GetGoParam('depth', LCmd, LGoDepth) then
+      LInfinite := LTokens.IndexOf('infinite') > 0;
+      if not GetIntParam(LTokens, 'depth', LGoDepth) then
         LGoDepth := 0;
       if LInfinite then
         LTimeAv := High(integer)
-      else if GetGoParam('movetime', LCmd, LMTime) then
+      else if GetIntParam(LTokens, 'movetime', LMTime) then
         LTimeAv := Max(1, LMTime - CTimeMargin)
-      else if GetGoParam(CTimeName[LPos.Side], LCmd, LSideTime) then
+      else if GetIntParam(LTokens, CTimeName[LPos.Side], LSideTime) then
       begin
-        if not GetGoParam(CIncName[LPos.Side], LCmd, LSideInc) then
+        if not GetIntParam(LTokens, CIncName[LPos.Side], LSideInc) then
           LSideInc := 0;
-        if not (GetGoParam('movestogo', LCmd, LMTG) and (LMTG > 0)) then
+        if not (GetIntParam(LTokens, 'movestogo', LMTG) and (LMTG > 0)) then
           LMTG := 49;
         LTimeAv := Max(1, Min(LSideTime - CTimeMargin, (LSideTime - CTimeMargin) div (LMTG + 1) + LSideInc));
       end
@@ -189,17 +192,17 @@ begin
       LThread := TSearchThread.Create(LPos, LFrc, LTimeAv, LRandMove, LGoDepth, LInfinite);
       LThread.Start();
     end
-    else if LCmd = 'stop' then
+    else if LName = 'stop' then
       LStop := TRUE
-    else if BeginsWith('setoption name UCI_Chess960 value ', LCmd) then
-      LFrc := WordPresent('true', LCmd)
-    else if LCmd = 'board' then
+    else if (LName = 'setoption') and (LTokens.Count = 5) and (LTokens[1] = 'name') and (LTokens[2] = 'UCI_Chess960') and (LTokens[3] = 'value') then
+      LFrc := LTokens[4] = 'true'
+    else if LName = 'board' then
       Send(PosToText(LPos))
-    else if LCmd = 'moves' then
+    else if LName = 'moves' then
       DisplayLegalMoves(LPos)
-    else if IsPerftCmd(LCmd, LDepth) then
+    else if (LName = 'perft') and (LTokens.Count > 1) and TryStrToInt(LTokens[1], LDepth) then
       Start(LPos, LDepth)
-    else if LCmd = 'help' then
+    else if LName = 'help' then
       Send(
         'UCI commands:' + LineEnding +
         '  go depth <x>' + LineEnding +
@@ -222,4 +225,5 @@ begin
       );
   end;
   EndSearch();
+  LTokens.Free();
 end.
