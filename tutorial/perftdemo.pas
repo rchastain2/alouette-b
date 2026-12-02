@@ -2,7 +2,7 @@
 program PerftDemo;
 
 uses
-  SysUtils, Chess, Perft;
+  ClassicPascalTypes, SysUtils, Chess, Perft;
 
 const
 { Profondeur de l'essai. }

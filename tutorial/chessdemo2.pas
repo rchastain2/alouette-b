@@ -1,7 +1,7 @@
 program ChessDemo2;
 
 uses
-  SysUtils, Classes, Chess;
+  ClassicPascalTypes, SysUtils, Classes, Chess;
 
 const
   CFileName = 'fischerandom.fen';

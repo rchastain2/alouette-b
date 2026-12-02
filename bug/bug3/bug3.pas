@@ -2,6 +2,7 @@
   Blaise compiler bug: assignment to result in a nested procedure is lost.
 
   Compiler: Blaise v0.16.0-SNAPSHOT (v0.15.0-5-gb45216c8), linux-x86_64.
+  Status: fixed (verified with Blaise 0.16.1).
 
   A procedure nested in a function assigns the result of the enclosing
   function. The program compiles without error or warning, but the
@@ -22,6 +23,9 @@
 }
 
 program Bug3;
+
+uses
+  ClassicPascalTypes;
 
 function F: integer;
 

@@ -2,6 +2,7 @@
 SOURCES := $(wildcard *.pas)
 TARGETS := $(SOURCES:%.pas=%)
 
+export BLAISE_TREE ?= 0.16.1
 PC := blaise
 PFLAGS := --unit-path ..
 

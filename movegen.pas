@@ -7,9 +7,8 @@ unit MoveGen;
 
 interface
 
-{ BitAsm dans la partie interface, pour masquer BitCount et BitScanForward de Board : contournement d'un bogue de Blaise (voir bug/bug6). }
 uses
-  ChessTypes, Board, Chess{$IFDEF BITASM}, BitAsm{$ENDIF};
+  ClassicPascalTypes, ChessTypes, Board, Chess;
 
 {** Génération des coups. }
 function GenerateMoves(const APos: TPosition; var AList: array of TMove; out ACount: integer; const AQuick: boolean = FALSE; const ExtraPawnMoves: boolean = FALSE): Int64; overload;
@@ -27,31 +26,16 @@ function PawnStruct(const APos: TPosition): integer;
 implementation
 
 uses
-  SysUtils, Constants;
-
-{ Constantes au lieu d'ensembles littéraux : contournement d'un bogue de Blaise (voir bug/bug5). }
-const
-  CCapture: TMoveTypeSet = [mtCapture];
-  CEnPassant: TMoveTypeSet = [mtCapture, mtEnPassant];
-  CPromotion: TMoveTypeSet = [mtPromotion];
-  CPromotionKnight: TMoveTypeSet = [mtPromotion, mtPromotionKnight];
-  CPromotionBishop: TMoveTypeSet = [mtPromotion, mtPromotionBishop];
-  CPromotionRook: TMoveTypeSet = [mtPromotion, mtPromotionRook];
-  CCapturePromotion: TMoveTypeSet = [mtCapture, mtPromotion];
-  CCapturePromotionKnight: TMoveTypeSet = [mtCapture, mtPromotion, mtPromotionKnight];
-  CCapturePromotionBishop: TMoveTypeSet = [mtCapture, mtPromotion, mtPromotionBishop];
-  CCapturePromotionRook: TMoveTypeSet = [mtCapture, mtPromotion, mtPromotionRook];
+  SysUtils, Constants{$IFDEF BITASM}, BitAsm{$ENDIF};
 
 function GenerateMoves(const APos: TPosition; var AList: array of TMove; out ACount: integer; const AQuick: boolean; const ExtraPawnMoves: boolean): Int64;
 var
   LCnt: integer;
-{ Variable locale au lieu de result : contournement d'un bogue de Blaise (voir bug/bug3). }
-  LResult: Int64;
 
 { Pas de valeur par défaut pour mt : contournement d'un bogue de Blaise (voir bug/bug4). }
   procedure SaveMove(const i, j: integer; const pt: TPieceType; const mt: TMoveTypeSet);
   begin
-    SwitchOn(LResult, CIndexToSquare[j]);
+    SwitchOn(result, CIndexToSquare[j]);
     Inc(LCnt);
     if not AQuick then
       if LCnt <= Length(AList) then
@@ -70,7 +54,7 @@ begin
   LPieces := APos.Pieces[FALSE] or APos.Pieces[TRUE];
   LActive := APos.Pieces[APos.Side];
   LPassive := APos.Pieces[not APos.Side];
-  LResult := 0; { Damier vide. }
+  result := 0; { Damier vide. }
   i := BitScanForward(LActive);
   while LActive <> 0 do
   begin
@@ -84,10 +68,10 @@ begin
         if ((j div 8 = 7) and not APos.Side)
         or ((j div 8 = 0) and APos.Side) then
         begin
-          SaveMove(i, j, CPawn[APos.Side], CPromotion);
-          SaveMove(i, j, CPawn[APos.Side], CPromotionKnight);
-          SaveMove(i, j, CPawn[APos.Side], CPromotionBishop);
-          SaveMove(i, j, CPawn[APos.Side], CPromotionRook);
+          SaveMove(i, j, CPawn[APos.Side], [mtPromotion]);
+          SaveMove(i, j, CPawn[APos.Side], [mtPromotion, mtPromotionKnight]);
+          SaveMove(i, j, CPawn[APos.Side], [mtPromotion, mtPromotionBishop]);
+          SaveMove(i, j, CPawn[APos.Side], [mtPromotion, mtPromotionRook]);
         end else
           SaveMove(i, j, CPawn[APos.Side], CNoMoveType);
         if ((j div 8 = 2) and not APos.Side)
@@ -103,35 +87,35 @@ begin
       begin
         j := i + k - 1;
         if j = APos.EnPassant then
-          SaveMove(i, j, CPawn[APos.Side], CEnPassant)
+          SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtEnPassant])
         else
           if IsOn(LPassive, CIndexToSquare[j]) or ExtraPawnMoves then
             if ((j div 8 = 7) and not APos.Side)
             or ((j div 8 = 0) and APos.Side) then
             begin
-              SaveMove(i, j, CPawn[APos.Side], CCapturePromotion);
-              SaveMove(i, j, CPawn[APos.Side], CCapturePromotionKnight);
-              SaveMove(i, j, CPawn[APos.Side], CCapturePromotionBishop);
-              SaveMove(i, j, CPawn[APos.Side], CCapturePromotionRook);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtPromotion]);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtPromotion, mtPromotionKnight]);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtPromotion, mtPromotionBishop]);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtPromotion, mtPromotionRook]);
             end else
-              SaveMove(i, j, CPawn[APos.Side], CCapture);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture]);
       end;
       if i mod 8 < 7 then
       begin
         j := i + k + 1;
         if j = APos.EnPassant then
-          SaveMove(i, j, CPawn[APos.Side], CEnPassant)
+          SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtEnPassant])
         else
           if IsOn(LPassive, CIndexToSquare[j]) or ExtraPawnMoves then
             if ((j div 8 = 7) and not APos.Side)
             or ((j div 8 = 0) and APos.Side) then
             begin
-              SaveMove(i, j, CPawn[APos.Side], CCapturePromotion);
-              SaveMove(i, j, CPawn[APos.Side], CCapturePromotionKnight);
-              SaveMove(i, j, CPawn[APos.Side], CCapturePromotionBishop);
-              SaveMove(i, j, CPawn[APos.Side], CCapturePromotionRook);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtPromotion]);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtPromotion, mtPromotionKnight]);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtPromotion, mtPromotionBishop]);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture, mtPromotion, mtPromotionRook]);
             end else
-              SaveMove(i, j, CPawn[APos.Side], CCapture);
+              SaveMove(i, j, CPawn[APos.Side], [mtCapture]);
       end;
     end else
   { Tour. }
@@ -143,7 +127,7 @@ begin
       begin
         if (CPaths[i, j] and LPieces) = 0 then
           if IsOn(LPassive, CIndexToSquare[j]) then
-            SaveMove(i, j, ptRook, CCapture)
+            SaveMove(i, j, ptRook, [mtCapture])
           else
             SaveMove(i, j, ptRook, CNoMoveType);
         LTargets := LTargets and not CIndexToSquare[j];
@@ -158,7 +142,7 @@ begin
       while LTargets <> 0 do
       begin
         if IsOn(LPassive, CIndexToSquare[j]) then
-          SaveMove(i, j, ptKnight, CCapture)
+          SaveMove(i, j, ptKnight, [mtCapture])
         else
           SaveMove(i, j, ptKnight, CNoMoveType);
         LTargets := LTargets and not CIndexToSquare[j];
@@ -174,7 +158,7 @@ begin
       begin
         if (CPaths[i, j] and LPieces) = 0 then
           if IsOn(LPassive, CIndexToSquare[j]) then
-            SaveMove(i, j, ptBishop, CCapture)
+            SaveMove(i, j, ptBishop, [mtCapture])
           else
             SaveMove(i, j, ptBishop, CNoMoveType);
         LTargets := LTargets and not CIndexToSquare[j];
@@ -190,7 +174,7 @@ begin
       begin
         if (CPaths[i, j] and LPieces) = 0 then
           if IsOn(LPassive, CIndexToSquare[j]) then
-            SaveMove(i, j, ptQueen, CCapture)
+            SaveMove(i, j, ptQueen, [mtCapture])
           else
             SaveMove(i, j, ptQueen, CNoMoveType);
         LTargets := LTargets and not CIndexToSquare[j];
@@ -205,7 +189,7 @@ begin
       while LTargets <> 0 do
       begin
         if IsOn(LPassive, CIndexToSquare[j]) then
-          SaveMove(i, j, ptKing, CCapture)
+          SaveMove(i, j, ptKing, [mtCapture])
         else
           SaveMove(i, j, ptKing, CNoMoveType);
         LTargets := LTargets and not CIndexToSquare[j];
@@ -216,7 +200,6 @@ begin
     i := BitScanForward(LActive);
   end;
   ACount := LCnt;
-  result := LResult;
 end;
 
 function GenerateMoves(const APos: TPosition): Int64;

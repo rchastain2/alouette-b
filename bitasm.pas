@@ -9,6 +9,9 @@ unit BitAsm;
 
 interface
 
+uses
+  ClassicPascalTypes;
+
 {** Nombre de cases allumées dans un damier. }
 function BitCount(const ABrd: Int64): integer;
 {** Index de la première case allumée dans un damier, ou -1 si le damier est vide. }

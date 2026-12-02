@@ -2,6 +2,7 @@
   Blaise compiler bug: set literal passed as argument to a nested procedure.
 
   Compiler: Blaise v0.16.0-SNAPSHOT (v0.15.0-5-gb45216c8), linux-x86_64.
+  Status: fixed (verified with Blaise 0.16.1).
 
   Passing a set literal to a nested procedure makes code generation fail.
   The same call works for a procedure which is not nested, and passing a

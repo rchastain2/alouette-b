@@ -10,7 +10,7 @@ unit Perft;
 interface
 
 uses
-  Chess;
+  ClassicPascalTypes, Chess;
 
 function Start(const AIniPos: TPosition; const ADepth: integer; const AOutput: boolean = TRUE): integer;
 procedure DisplayLegalMoves(const APos: TPosition);

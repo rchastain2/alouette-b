@@ -7,7 +7,7 @@ unit Board;
 interface
 
 uses
-  ChessTypes;
+  ClassicPascalTypes, ChessTypes;
 
 type
   {** Coup représenté par un nombre entier. }

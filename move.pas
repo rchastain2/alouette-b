@@ -8,7 +8,7 @@ unit Move;
 interface
 
 uses
-  ChessTypes, Board, Chess;
+  ClassicPascalTypes, ChessTypes, Board, Chess;
 
 {** Met à jour la position en fonction d'un coup présumé légal. }
 function DoMove(var APos: TPosition; const AMove: TMove): boolean; overload;

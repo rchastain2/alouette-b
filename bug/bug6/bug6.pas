@@ -2,6 +2,7 @@
   Blaise compiler bug: wrong scope order between interface and implementation uses clauses.
 
   Compiler: Blaise v0.16.0-SNAPSHOT (v0.15.0-5-gb45216c8), linux-x86_64.
+  Status: fixed (verified with Blaise 0.16.1).
 
   UnitA and UnitB both declare a function F. UnitC uses UnitA in its interface
   section and UnitB in its implementation section. In Delphi and Free Pascal,

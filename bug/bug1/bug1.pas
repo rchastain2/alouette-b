@@ -2,6 +2,7 @@
   Blaise compiler bug: segmentation fault at runtime.
 
   Compiler: Blaise v0.16.0-SNAPSHOT (v0.15.0-5-gb45216c8), linux-x86_64.
+  Status: fixed (verified with Blaise 0.16.1).
 
   When the result of a function returning an array is passed by reference
   (var or out) to a procedure which writes into it, any subsequent write into
@@ -29,6 +30,9 @@
 }
 
 program Bug1;
+
+uses
+  ClassicPascalTypes;
 
 type
   TArr = array[0..1] of integer;

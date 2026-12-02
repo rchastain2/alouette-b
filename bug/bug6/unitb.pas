@@ -6,6 +6,9 @@ unit UnitB;
 
 interface
 
+uses
+  ClassicPascalTypes;
+
 { Same name as UnitA.F. }
 function F: integer;
 

@@ -9,6 +9,9 @@ unit Unit1;
 
 interface
 
+uses
+  ClassicPascalTypes;
+
 type
 { With array[0..1] of integer, the bug does not occur. }
   TArr = array[boolean] of integer;

@@ -7,7 +7,7 @@ unit UnitC;
 interface
 
 uses
-  UnitA;
+  ClassicPascalTypes, UnitA;
 
 function G: integer;
 

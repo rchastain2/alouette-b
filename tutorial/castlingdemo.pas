@@ -2,7 +2,7 @@
 program CastlingDemo;
 
 uses
-  SysUtils, Classes, ChessTypes, Board, Chess, Castling;
+  ClassicPascalTypes, SysUtils, Classes, ChessTypes, Board, Chess, Castling;
 
 const
 { Positions Chess960 où le roque est possible. }

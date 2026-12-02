@@ -6,6 +6,9 @@ unit UnitA;
 
 interface
 
+uses
+  ClassicPascalTypes;
+
 function F: integer;
 
 implementation
