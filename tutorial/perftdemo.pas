@@ -20,7 +20,8 @@ const
   CExpected: array[0..5] of integer = (8902, 97862, 2812, 9467, 62379, 89890);
 
 var
-  i, LCount: integer;
+  i: integer;
+  LCount: Int64;
 
 begin
 { Affichage des coups légaux dans la position initiale. }

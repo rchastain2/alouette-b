@@ -12,13 +12,13 @@ interface
 uses
   ClassicPascalTypes, Chess;
 
-function Start(const AIniPos: TPosition; const ADepth: integer; const AOutput: boolean = TRUE): integer;
+function Start(const AIniPos: TPosition; const ADepth: integer; const AOutput: boolean = TRUE): Int64;
 procedure DisplayLegalMoves(const APos: TPosition);
 
 implementation
 
 uses
-  SysUtils, Classes, DateUtils, ChessTypes, Board, MoveGen, Castling, Move;
+  SysUtils, StrUtils, Classes, DateUtils, ChessTypes, Board, MoveGen, Castling, Move;
 
 function IsLegal(const APos: TPosition; const AMove: TMove): boolean;
 var
@@ -36,14 +36,12 @@ end;
 
 function ZeroPad(const AValue: Int64; const AWidth: integer): string;
 begin
-  result := IntToStr(AValue);
-  while Length(result) < AWidth do
-    result := '0' + result;
+  result := PadLeft(IntToStr(AValue), AWidth, Ord('0'));
 end;
 
-function Start(const AIniPos: TPosition; const ADepth: integer; const AOutput: boolean): integer;
+function Start(const AIniPos: TPosition; const ADepth: integer; const AOutput: boolean): Int64;
 var
-  LRes: array of integer;
+  LRes: array of Int64;
 
   procedure GetMovesCount(const APos: TPosition; const ARecurse: integer);
   var
