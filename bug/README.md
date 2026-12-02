@@ -12,6 +12,7 @@ Bugs found while porting Alouette to Blaise. Each directory holds a minimal exam
 | [bug6](bug6/bug6.pas) | The interface uses clause takes precedence over the implementation uses clause | 0.16.0-SNAPSHOT | fixed (verified with 0.16.1) |
 | [bug7](bug7/bug7.pas) | A typed constant of a named array type is rejected when its first element is an expression, such as a negative number | 0.16.1 | open (still present in 0.16.1) |
 | [bug8](bug8/bug8.pas) | Overloaded nested procedures produce a duplicate assembler label | 0.16.1 | open (still present in 0.16.1) |
+| [bug9](bug9/bug9.pas) | Performance: a const record parameter is copied on entry, local arrays are cleared on each call, and the static runtime copies memory one byte at a time | 0.16.1 | open (still present in 0.16.1) |
 
 The examples are compiled with the tree selected by `BLAISE_TREE` (see the [main README](../README.md)), for example:
 

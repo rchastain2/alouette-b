@@ -3,7 +3,7 @@ DIR := html-doc
 
 export BLAISE_TREE ?= 0.16.1
 PC := blaise
-PFLAGS :=
+PFLAGS := --dynamic
 
 ifdef BITASM
 PFLAGS += --define BITASM

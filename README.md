@@ -48,3 +48,5 @@ make distclean            # also remove the engine and the documentation
 ```
 
 Run `make clean` and give `-B` when switching `BITASM` on or off: Blaise reuses the existing object files even when the defined symbols change, so without `make clean` the engine would silently keep the units compiled the other way; `-B` is needed because the engine itself still looks up to date.
+
+The engine is linked dynamically against the C library (`--dynamic`). The static binary that Blaise builds by default uses the byte-by-byte `memcpy` and `memset` of the Blaise runtime, which makes perft about 40% slower.
