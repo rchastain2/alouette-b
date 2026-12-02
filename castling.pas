@@ -15,7 +15,7 @@ procedure GenerateCastling(const APos: TPosition; var AList: array of TMove; var
 implementation
 
 uses
-  SysUtils, Constants, MoveGen{$IFDEF BITASM}, BitAsm{$ENDIF};
+  SysUtils, Math, Constants, MoveGen{$IFDEF BITASM}, BitAsm{$ENDIF};
 
 procedure GenerateCastling(const APos: TPosition; var AList: array of TMove; var ACount: integer);
 
@@ -81,10 +81,10 @@ begin
   LThreats := GenerateMoves(LPos) or PotentialPawnCaptures(LPos);
   LKFrCol := SquareToCol(APos.KingSquare[APos.Side]);
   LRFrCol := APos.Castling[APos.Side].HRook;
-  if (LRFrCol >= 0) and (LRFrCol <= 7) then
+  if InRange(LRFrCol, 0, 7) then
     Search(CColG, CColF);
   LRFrCol := APos.Castling[APos.Side].ARook;
-  if (LRFrCol >= 0) and (LRFrCol <= 7) then
+  if InRange(LRFrCol, 0, 7) then
     Search(CColC, CColD);
 end;
 

@@ -21,7 +21,7 @@ fi
 exec "$COMPILER" "$@"
 ```
 
-`tutorial/Makefile` sets `BLAISE_TREE` to `0.16.1` unless it is already defined. To use another tree, give it on the command line or in the environment:
+`Makefile` and `tutorial/Makefile` set `BLAISE_TREE` to `0.16.1` unless it is already defined. To use another tree, give it on the command line or in the environment:
 
 ```sh
 make                      # Blaise 0.16.1
@@ -36,3 +36,15 @@ BLAISE_TREE=0.16.1 blaise --source perftdemo.pas --output perftdemo --unit-path 
 ```
 
 The compiler needs a `blaise.cfg` file next to its binary, giving the path of the standard library (units such as `ClassicPascalTypes` and `StrUtils`). The release binary comes with one. For a compiler built from the sources, copy `compiler/src/main/resources/blaise.cfg` into `compiler/target/`.
+
+## Building the engine
+
+```sh
+make                      # build alouette
+make clean; make -B BITASM=1  # use the x86-64 POPCNT and BSF instructions (unit BitAsm)
+make doc                  # HTML documentation in html-doc/
+make clean                # remove object files
+make distclean            # also remove the engine and the documentation
+```
+
+Run `make clean` and give `-B` when switching `BITASM` on or off: Blaise reuses the existing object files even when the defined symbols change, so without `make clean` the engine would silently keep the units compiled the other way; `-B` is needed because the engine itself still looks up to date.

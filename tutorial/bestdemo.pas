@@ -33,8 +33,7 @@ begin
     LPos := EncodePosition(CPositions[i]);
     ClearHistory();
     AppendToHistory(LPos);
-    LMove := '';
-    GetBestMove(LPos, FALSE, 60000, LMove, FALSE, CDepth);
+    LMove := GetBestMove(LPos, FALSE, 60000, FALSE, CDepth);
     WriteLn('bestmove ', LMove);
   end;
 end.

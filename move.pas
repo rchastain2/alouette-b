@@ -21,7 +21,7 @@ function PieceTypeIdx(const APos: TPosition; const AIdx: integer): TPieceTypeWid
 implementation
 
 uses
-  SysUtils, Constants, MoveGen, Castling;
+  SysUtils, Math, Constants, MoveGen, Castling;
 
 function DoMove(var APos: TPosition; const AMove: TMove): boolean;
 var
@@ -231,7 +231,7 @@ var
   LFr, LTo, LFrRow, LToRow, LToCol: integer;
 begin
   DecodeMove(AMove, LFr, LTo);
-  Assert((LFr >= 0) and (LFr <= 63) and (LTo >= 0) and (LTo <= 63));
+  Assert(InRange(LFr, 0, 63) and InRange(LTo, 0, 63));
   LFrRow := LFr div 8;
   LToRow := LTo div 8;
   Assert((LToRow = LFrRow) and ((LFrRow = CRow1) or (LFrRow = CRow8)));

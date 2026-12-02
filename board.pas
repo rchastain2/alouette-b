@@ -74,7 +74,7 @@ procedure Assert(const ACondition: boolean; const AMessage: string = 'Assertion 
 implementation
 
 uses
-  SysUtils, Constants;
+  SysUtils, Math, Constants;
 
 function IsOn(const ABrd, ASqr: Int64): boolean;
 begin
@@ -120,8 +120,8 @@ end;
 function DecodeSquareName(const AName: string): integer;
 begin
   Assert(Length(AName) = 2);
-  Assert((Ord(AName[0]) >= Ord('a')) and (Ord(AName[0]) <= Ord('h')));
-  Assert((Ord(AName[1]) >= Ord('1')) and (Ord(AName[1]) <= Ord('8')));
+  Assert(InRange(Ord(AName[0]), Ord('a'), Ord('h')));
+  Assert(InRange(Ord(AName[1]), Ord('1'), Ord('8')));
   result := 8 * (Ord(AName[1]) - Ord('1')) + (Ord(AName[0]) - Ord('a'));
 end;
 
@@ -292,8 +292,8 @@ end;
 
 procedure MovePieceIdx(var AType, ASide: Int64; const AFr, ATo: integer; const APreserve: boolean);
 begin
-  Assert((AFr >= 0) and (AFr <= 63));
-  Assert((ATo >= 0) and (ATo <= 63));
+  Assert(InRange(AFr, 0, 63));
+  Assert(InRange(ATo, 0, 63));
   AType := AType and not CIndexToSquare[AFr] or CIndexToSquare[ATo];
   if APreserve then
     ASide := ASide or CIndexToSquare[ATo]

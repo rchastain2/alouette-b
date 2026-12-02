@@ -38,23 +38,23 @@ type
     private
       FPos: TPosition;
       FFrc: boolean;
-      FTime: cardinal;
+      FTime: integer;
       FRandom: boolean;
       FDepth: integer;
       FInfinite: boolean;
     protected
       procedure Execute; override;
     public
-      constructor Create(const APos: TPosition; const AFrc: boolean; const ATime: cardinal; const ARandom: boolean; const ADepth: integer; const AInfinite: boolean);
+      constructor Create(const APos: TPosition; const AFrc: boolean; const ATime: integer; const ARandom: boolean; const ADepth: integer; const AInfinite: boolean);
   end;
 
 var
   LPos: TPosition;
   LFrc: boolean;
-  LTimeAv: cardinal;
+  LTimeAv: integer;
   LRandMove: boolean;
 
-constructor TSearchThread.Create(const APos: TPosition; const AFrc: boolean; const ATime: cardinal; const ARandom: boolean; const ADepth: integer; const AInfinite: boolean);
+constructor TSearchThread.Create(const APos: TPosition; const AFrc: boolean; const ATime: integer; const ARandom: boolean; const ADepth: integer; const AInfinite: boolean);
 begin
   inherited Create(TRUE);
   FPos := APos;
@@ -69,8 +69,7 @@ procedure TSearchThread.Execute;
 var
   LMove: string;
 begin
-  LMove := '';
-  LMove := GetBestMove(FPos, FFrc, FTime, LMove, FRandom, FDepth);
+  LMove := GetBestMove(FPos, FFrc, FTime, FRandom, FDepth);
   while FInfinite and not LStop do
     Sleep(10);
   Send(Format('bestmove %s', [LMove]));
@@ -199,9 +198,23 @@ begin
     else if LName = 'board' then
       Send(PosToText(LPos))
     else if LName = 'moves' then
-      DisplayLegalMoves(LPos)
+    begin
+      LLock.Enter();
+      try
+        DisplayLegalMoves(LPos);
+      finally
+        LLock.Leave();
+      end;
+    end
     else if (LName = 'perft') and (LTokens.Count > 1) and TryStrToInt(LTokens[1], LDepth) then
-      Start(LPos, LDepth)
+    begin
+      LLock.Enter();
+      try
+        Start(LPos, LDepth);
+      finally
+        LLock.Leave();
+      end;
+    end
     else if LName = 'help' then
       Send(
         'UCI commands:' + LineEnding +

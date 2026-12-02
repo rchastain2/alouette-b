@@ -74,7 +74,7 @@ function PosToText(const APos: TPosition): string;
 implementation
 
 uses
-  SysUtils, StrUtils, Classes;
+  SysUtils, Classes, Math;
 
 procedure Reinitialize(out ACastling: TCastling);
 var
@@ -97,35 +97,14 @@ begin
 end;
 
 function DecodeCastlingString(const ACastlingStr: string; const AWhiteKingCol, ABlackKingCol: integer): TCastling;
-const
-{
-  CChar: array[boolean, 0..7] of char = (
-    ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'),
-    ('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h')
-  );
-}
-  CColumnsForWhite = 'ABCDEFGH';
-  CColumnsForBlack = 'abcdefgh';
 var
- {c1, c2: char;
-  b: boolean;
-  a: byte;}
   LCol: integer;
 begin
   Reinitialize(result);
-  {
-  for b := CWhite to CBlack do
-  begin
-    a := Ord(CChar[b, 0]);
-    if b then c1 := Chr(AWhiteKingCol + a) else c1 := Chr(ABlackKingCol + a);
-    for c2 := CChar[b, 7] downto Succ(c1) do if Pos(c2, ACastlingStr) > 0 then result[b].HRook := Ord(c2) - a;
-    for c2 := CChar[b, 0] to Pred(c1) do if Pos(c2, ACastlingStr) > 0 then result[b].ARook := Ord(c2) - a;
-  end;
-  }
-  for LCol := 7 downto AWhiteKingCol + 1 do if Pos(Copy(CColumnsForWhite, LCol, 1), ACastlingStr) > -1 then begin result[CWhite].HRook := LCol; Break; end;
-  for LCol := 0     to AWhiteKingCol - 1 do if Pos(Copy(CColumnsForWhite, LCol, 1), ACastlingStr) > -1 then begin result[CWhite].ARook := LCol; Break; end;
-  for LCol := 7 downto ABlackKingCol + 1 do if Pos(Copy(CColumnsForBlack, LCol, 1), ACastlingStr) > -1 then begin result[CBlack].HRook := LCol; Break; end;
-  for LCol := 0     to ABlackKingCol - 1 do if Pos(Copy(CColumnsForBlack, LCol, 1), ACastlingStr) > -1 then begin result[CBlack].ARook := LCol; Break; end;
+  for LCol := 7 downto AWhiteKingCol + 1 do if Pos(Chr(Ord('A') + LCol), ACastlingStr) > -1 then begin result[CWhite].HRook := LCol; Break; end;
+  for LCol := 0     to AWhiteKingCol - 1 do if Pos(Chr(Ord('A') + LCol), ACastlingStr) > -1 then begin result[CWhite].ARook := LCol; Break; end;
+  for LCol := 7 downto ABlackKingCol + 1 do if Pos(Chr(Ord('a') + LCol), ACastlingStr) > -1 then begin result[CBlack].HRook := LCol; Break; end;
+  for LCol := 0     to ABlackKingCol - 1 do if Pos(Chr(Ord('a') + LCol), ACastlingStr) > -1 then begin result[CBlack].ARook := LCol; Break; end;
 end;
 
 function EncodeCastlingString(const ACastling: TCastling; const AChess960: boolean = FALSE): string;
@@ -133,10 +112,10 @@ begin
   result := '';
   if AChess960 then
   begin
-    if (ACastling[CWhite].HRook >= 0) and (ACastling[CWhite].HRook <= 7) then result := result + Chr(ACastling[CWhite].HRook + Ord('A'));
-    if (ACastling[CWhite].ARook >= 0) and (ACastling[CWhite].ARook <= 7) then result := result + Chr(ACastling[CWhite].ARook + Ord('A'));
-    if (ACastling[CBlack].HRook >= 0) and (ACastling[CBlack].HRook <= 7) then result := result + Chr(ACastling[CBlack].HRook + Ord('a'));
-    if (ACastling[CBlack].ARook >= 0) and (ACastling[CBlack].ARook <= 7) then result := result + Chr(ACastling[CBlack].ARook + Ord('a'));
+    if InRange(ACastling[CWhite].HRook, 0, 7) then result := result + Chr(ACastling[CWhite].HRook + Ord('A'));
+    if InRange(ACastling[CWhite].ARook, 0, 7) then result := result + Chr(ACastling[CWhite].ARook + Ord('A'));
+    if InRange(ACastling[CBlack].HRook, 0, 7) then result := result + Chr(ACastling[CBlack].HRook + Ord('a'));
+    if InRange(ACastling[CBlack].ARook, 0, 7) then result := result + Chr(ACastling[CBlack].ARook + Ord('a'));
   end else
   begin
     if ACastling[CWhite].HRook <> CNil then result := result + 'K';
@@ -191,7 +170,7 @@ begin
   result := FALSE;
   LFields := TStringList.Create;
   try
-    LFields.Text := ReplaceAll(AFen, Chr(32), Chr(10));
+    SplitIntoList(AFen, 32, LFields);
     if (LFields.Count <> 4) and (LFields.Count <> 6) then
       Exit;
     LBoard := LFields[0];
@@ -208,7 +187,7 @@ begin
         x := 0;
         y := y - 1;
       end else
-      if (c >= Ord('1')) and (c <= Ord('8')) then
+      if InRange(c, Ord('1'), Ord('8')) then
         x := x + c - Ord('0')
       else
       if Pos(Chr(c), 'PRNBQKprnbqk') > -1 then
@@ -224,8 +203,8 @@ begin
     LEnPassant := LFields[3];
     result := (LEnPassant = '-')
       or (Length(LEnPassant) = 2)
-      and (OrdAt(LEnPassant, 0) >= Ord('a')) and (OrdAt(LEnPassant, 0) <= Ord('h'))
-      and (OrdAt(LEnPassant, 1) >= Ord('1')) and (OrdAt(LEnPassant, 1) <= Ord('8'));
+      and InRange(OrdAt(LEnPassant, 0), Ord('a'), Ord('h'))
+      and InRange(OrdAt(LEnPassant, 1), Ord('1'), Ord('8'));
   finally
     LFields.Free();
   end;
@@ -244,7 +223,7 @@ begin
   result := NewPosition();
   LList := TStringList.Create;
   try
-    LList.Text := ReplaceAll(APos, Chr(32), Chr(10));
+    SplitIntoList(APos, 32, LList);
     Assert((LList.Count = CEpdCount) or (LList.Count = CFenCount));
     x := 0;
     y := 7;
@@ -257,7 +236,7 @@ begin
         x := 0;
         y := y - 1;
       end else
-      if (c >= Ord('1')) and (c <= Ord('8')) then
+      if InRange(c, Ord('1'), Ord('8')) then
       begin
         x := x + c - Ord('0');
       end else

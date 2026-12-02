@@ -14,7 +14,7 @@ uses
 type
   TInfoProc = procedure(const AText: string);
 
-function GetBestMove(const APos: TPosition; const AChess960: boolean; const ATime: integer; var AMove: string; const ARandom: boolean = FALSE; const ADepth: integer = 0): string;
+function GetBestMove(const APos: TPosition; const AChess960: boolean; const ATime: integer; const ARandom: boolean = FALSE; const ADepth: integer = 0): string;
 
 var
   LFactorPawnMove: integer = 1;
@@ -341,12 +341,13 @@ begin
     Inc(result);
 end;
 
-function GetBestMove(const APos: TPosition; const AChess960: boolean; const ATime: integer; var AMove: string; const ARandom: boolean; const ADepth: integer): string;
+function GetBestMove(const APos: TPosition; const AChess960: boolean; const ATime: integer; const ARandom: boolean; const ADepth: integer): string;
 var
   LMoves: array[0..255] of TMove;
   LScores: array[0..255] of integer;
   LCount: integer;
   LStartTime: Int64;
+  LBestMove: string;
 
   procedure SelectBestMoves();
   var
@@ -357,7 +358,7 @@ var
     LMove := LMoves[Random(LCount)];
     if IsCastling(APos, LMove) and not AChess960 then
       RenameCastling(LMove);
-    AMove := MoveToStr(LMove);
+    LBestMove := MoveToStr(LMove);
   end;
 
   procedure Evaluate(AFunc: TEvalFunc);
@@ -407,7 +408,7 @@ var
     for i := 0 to Pred(LCount) do
       LScores[i] := 0;
 
-    if (ADepth >= 1) and (ADepth <= CMaxDepth) then
+    if InRange(ADepth, 1, CMaxDepth) then
       LMaxDepth := ADepth
     else
       LMaxDepth := CMaxDepth;
@@ -447,15 +448,12 @@ begin
   if LCount > 0 then
     Evaluate(@LegalityScore);
   if (LCount = 0) or (LScores[0] = 0) then
-  begin
-    AMove := '0000';
-    Exit(AMove);
-  end;
+    Exit('0000');
   if ARandom then
-    Exit(AMove);
+    Exit(LBestMove);
   IterativeSearch();
   Evaluate(@TieBreakScore);
-  result := AMove;
+  result := LBestMove;
 end;
 
 end.
