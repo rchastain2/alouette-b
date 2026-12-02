@@ -107,6 +107,22 @@ begin
     result := -1 * result;
 end;
 
+procedure CapturesFirst(var AMoves: array of TMove; const ACount: integer);
+var
+  LIdx, LFirst: integer;
+  LAux: TMove;
+begin
+  LFirst := 0;
+  for LIdx := 0 to Pred(ACount) do
+    if IsCapture(AMoves[LIdx]) then
+    begin
+      LAux := AMoves[LIdx];
+      AMoves[LIdx] := AMoves[LFirst];
+      AMoves[LFirst] := LAux;
+      Inc(LFirst);
+    end;
+end;
+
 function AlphaBeta(const APos: TPosition; const ADepth: integer; AAlpha, ABeta: integer): integer;
 var
   LMoves: array[0..255] of TMove;
@@ -122,6 +138,7 @@ begin
   { Coups pseudo-légaux : la légalité est vérifiée dans la boucle }
   GenerateMoves(APos, LMoves, LCount);
   GenerateCastling(APos, LMoves, LCount);
+  CapturesFirst(LMoves, LCount);
 
   LLegal := FALSE;
   result := CMin;
@@ -169,13 +186,13 @@ begin
       result := 0;
 end;
 
-function SearchMove(const APos: TPosition; const AMove: TMove; const ADepth: integer): integer;
+function SearchMove(const APos: TPosition; const AMove: TMove; const ADepth, AAlpha: integer): integer;
 var
   LPos: TPosition;
 begin
   LPos := APos;
   if DoMove(LPos, AMove) then
-    result := -AlphaBeta(LPos, ADepth - 1, CMin, CMax)
+    result := -AlphaBeta(LPos, ADepth - 1, -CMax, -AAlpha)
   else
     result := CMin;
 end;
@@ -357,6 +374,7 @@ var
     LDepth, LMaxDepth, i: integer;
     LDepthScores: array[0..255] of integer;
     LComplete: boolean;
+    LBestScore: integer;
 
     procedure SendInfo();
     var
@@ -397,9 +415,12 @@ var
     LDepth := 1;
     repeat
       LComplete := TRUE;
+      LBestScore := CMin;
       for i := 0 to Pred(LCount) do
       begin
-        LDepthScores[i] := SearchMove(APos, LMoves[i], LDepth);
+        LDepthScores[i] := SearchMove(APos, LMoves[i], LDepth, LBestScore - 1);
+        if LDepthScores[i] > LBestScore then
+          LBestScore := LDepthScores[i];
         if TimeIsUp() then
         begin
           LComplete := FALSE;

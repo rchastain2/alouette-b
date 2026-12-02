@@ -50,6 +50,8 @@ function TargetIndex(const AMove: TMove): integer;
 function PieceType(const AMove: TMove): TPieceType;
 {** Type de coup pour un coup représenté par un nombre entier. }
 function MoveType(const AMove: TMove): TMoveTypeSet;
+{** Pour savoir si un coup représenté par un nombre entier est une prise (prise en passant comprise). }
+function IsCapture(const AMove: TMove): boolean;
 {** Index de la case de départ pour un coup représenté par un nombre entier. }
 function StartIndex(const AMove: TMove): integer;
 {** Nombre de cases allumées dans un damier. }
@@ -243,6 +245,11 @@ var
 begin
   DecodeMove(AMove, LFr, LTo, LPieceType, LMoveType);
   result := LMoveType;
+end;
+
+function IsCapture(const AMove: TMove): boolean;
+begin
+  result := (AMove and $00010000) <> 0;
 end;
 
 function BitCount(const ABrd: Int64): integer;
